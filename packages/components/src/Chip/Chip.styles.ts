@@ -3,7 +3,7 @@
  */
 
 import styled from 'styled-components';
-import { ChipSize, ChipVariant, ChipType } from './Chip.types';
+import { ChipSize, ChipType, ChipVariant } from './Chip.types';
 
 interface StyledChipProps {
   $size: ChipSize;
@@ -32,7 +32,7 @@ export const ChipContainer = styled.div<StyledChipProps>`
     $disabled ? 'not-allowed' : $clickable ? 'pointer' : 'default'};
   opacity: ${({ $disabled }) => ($disabled ? 0.5 : 1)};
   width: ${({ $width }) => $width || 'auto'};
-  max-width: ${({ $maxWidth }) => $maxWidth};
+  max-width: ${({ $maxWidth }) => $maxWidth || '100%'};
   min-width: ${({ $minWidth }) => $minWidth};
   
   ${({ $size, theme }) => {
@@ -193,9 +193,11 @@ export const ChipContainer = styled.div<StyledChipProps>`
 `;
 
 export const ChipLabel = styled.span`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 export const IconWrapper = styled.span`
