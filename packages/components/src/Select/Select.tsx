@@ -16,16 +16,18 @@
  * - Performance optimized (memoization, debouncing, virtual scrolling)
  */
 
-import React, { useState, useRef, useEffect, forwardRef, useId, useMemo, useCallback } from 'react';
-import styled from 'styled-components';
+import { zIndex } from '@ajaysoni7832/lean-ids-tokens';
 import { debounce } from 'lodash';
-import { InputField } from '../InputField';
+import React, { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import styled from 'styled-components';
 import { Checkbox } from '../Checkbox';
-import { RadioButton } from '../RadioButton';
-import { Icon } from '../Icon';
-import { HelpingText } from '../HelpingText';
-import { FieldImportance } from '../FieldImportance';
 import { Chip } from '../Chip';
+import { FieldImportance } from '../FieldImportance';
+import { HelpingText } from '../HelpingText';
+import { Icon } from '../Icon';
+import { InputField } from '../InputField';
+import { RadioButton } from '../RadioButton';
 import { SelectProps } from './Select.types';
 
 // Lazy load react-window for virtual scrolling (optional peer dependency)
@@ -51,21 +53,27 @@ const DropdownContainer = styled.div<{
   $isOpen: boolean;
   $direction: 'below' | 'above';
   $maxHeight: number;
+  $top: number;
+  $bottom: number;
+  $left: number;
+  $width: number;
 }>`
-  position: absolute;
+  /* Fixed + portaled so the panel never affects parent layout or gets clipped by overflow */
+  position: fixed;
   /* Flip between below and above based on available viewport space */
-  ${({ $direction, theme }) =>
+  ${({ $direction, $top, $bottom, theme }) =>
     $direction === 'above'
-      ? `bottom: calc(100% + ${theme.spacing[1]});`
-      : `top: calc(100% + ${theme.spacing[1]});`}
-  left: 0;
-  right: 0;
+      ? `bottom: calc(${$bottom}px + ${theme.spacing[1]});`
+      : `top: calc(${$top}px + ${theme.spacing[1]});`}
+  left: ${({ $left }) => `${$left}px`};
+  width: ${({ $width }) => `${$width}px`};
+  box-sizing: border-box;
   max-height: ${({ $maxHeight }) => `${$maxHeight}px`};
   background: ${({ theme }) => theme.colors.palette.neutral[50]};
   border: ${({ theme }) => theme.borderWidth[1]} solid ${({ theme }) => theme.colors.palette.neutral[500]};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   box-shadow: ${({ theme }) => theme.shadows.md};
-  z-index: 1000;
+  z-index: ${zIndex.popover};
   overflow-y: auto;
   overflow-x: hidden;
   display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
@@ -97,6 +105,14 @@ const OptionItem = styled.div<{ $selected: boolean; $disabled: boolean; $focused
   &:active {
     background: ${({ theme, $disabled }) => ($disabled ? theme.colors.palette.neutral[50] : theme.colors.semantic.background.tertiary)};
   }
+`;
+
+const OptionLabel = styled.span`
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const NoResults = styled.div`
@@ -384,19 +400,26 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
   /** Gap between trigger edge and dropdown panel (pixels) */
   const DROPDOWN_GAP = 8;
 
+  /** Element the portaled dropdown is anchored to (trigger + chips + helper text block) */
+  const anchorRef = useRef<HTMLDivElement>(null);
+
   const [dropdownPosition, setDropdownPosition] = useState<{
     direction: 'below' | 'above';
     maxHeight: number;
-  }>({ direction: 'below', maxHeight: DROPDOWN_MAX_HEIGHT });
+    top: number;
+    bottom: number;
+    left: number;
+    width: number;
+  }>({ direction: 'below', maxHeight: DROPDOWN_MAX_HEIGHT, top: 0, bottom: 0, left: 0, width: 0 });
 
   /**
    * Measure available space above and below the trigger, pick the better side,
    * and cap the height so the dropdown never overflows the viewport.
    */
   const calculatePosition = useCallback(() => {
-    if (!wrapperRef.current) return;
+    if (!anchorRef.current) return;
 
-    const rect = wrapperRef.current.getBoundingClientRect();
+    const rect = anchorRef.current.getBoundingClientRect();
     const viewportHeight = window.innerHeight;
 
     // Space available below the trigger (minus the gap + a small screen-edge margin)
@@ -407,25 +430,33 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
     // Flip above when there is noticeably more room above AND below is cramped
     const shouldFlip = spaceBelow < DROPDOWN_MIN_HEIGHT && spaceAbove > spaceBelow;
 
-    if (shouldFlip) {
-      setDropdownPosition({
-        direction: 'above',
-        maxHeight: Math.min(DROPDOWN_MAX_HEIGHT, Math.max(DROPDOWN_MIN_HEIGHT, spaceAbove)),
-      });
-    } else {
-      setDropdownPosition({
-        direction: 'below',
-        maxHeight: Math.min(DROPDOWN_MAX_HEIGHT, Math.max(DROPDOWN_MIN_HEIGHT, spaceBelow)),
-      });
-    }
+    setDropdownPosition({
+      direction: shouldFlip ? 'above' : 'below',
+      maxHeight: Math.min(DROPDOWN_MAX_HEIGHT, Math.max(DROPDOWN_MIN_HEIGHT, shouldFlip ? spaceAbove : spaceBelow)),
+      top: rect.bottom,
+      bottom: viewportHeight - rect.top,
+      left: rect.left,
+      width: rect.width,
+    });
   }, []);
 
-  // Recalculate on window resize while the dropdown is open
+  // Keep the fixed-position dropdown attached to the trigger while open:
+  // window resize, any ancestor scroll, and trigger size changes (e.g. chips wrapping)
   useEffect(() => {
     if (!isOpen) return;
-    const handleResize = () => calculatePosition();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const handleScroll = (e: Event) => {
+      if (dropdownRef.current?.contains(e.target as Node)) return;
+      calculatePosition();
+    };
+    window.addEventListener('resize', calculatePosition);
+    window.addEventListener('scroll', handleScroll, true);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(calculatePosition) : null;
+    if (anchorRef.current) resizeObserver?.observe(anchorRef.current);
+    return () => {
+      window.removeEventListener('resize', calculatePosition);
+      window.removeEventListener('scroll', handleScroll, true);
+      resizeObserver?.disconnect();
+    };
   }, [isOpen, calculatePosition]);
 
   // Determine actual error state
@@ -618,7 +649,9 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const insideTrigger = wrapperRef.current?.contains(target) || anchorRef.current?.contains(target);
+      if (!insideTrigger && !dropdownRef.current?.contains(target)) {
         handleClose();
       }
     };
@@ -702,6 +735,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
       <Chip
         key={selectedValue}
         label={option.label}
+        title={option.label}
         size={chipSize}
         variant="filled"
         type="default"
@@ -849,6 +883,10 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
     );
   }
 
+  // Render dropdown at document body level so it never grows/clips parent containers
+  const renderInPortal = (node: React.ReactNode) =>
+    typeof document !== 'undefined' ? createPortal(node, document.body) : node;
+
   // The trigger + dropdown + chips + helper text block (shared between top and left layouts)
   const inputBlock = (
     <>
@@ -906,11 +944,16 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
       )}
 
       {/* Dropdown Options */}
+      {renderInPortal(
       <DropdownContainer
         ref={dropdownRef}
         $isOpen={isOpen && !disabled}
         $direction={dropdownPosition.direction}
         $maxHeight={dropdownPosition.maxHeight}
+        $top={dropdownPosition.top}
+        $bottom={dropdownPosition.bottom}
+        $left={dropdownPosition.left}
+        $width={dropdownPosition.width}
         className={dropdownClassName}
         role="listbox"
         aria-label={label || 'Select options'}
@@ -994,7 +1037,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
                       />
                     )
                   )}
-                  <span>{option.label}</span>
+                  <OptionLabel title={option.label}>{option.label}</OptionLabel>
                 </OptionItem>
               );
             }}
@@ -1030,11 +1073,12 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
                   />
                 )
               )}
-              <span>{option.label}</span>
+              <OptionLabel title={option.label}>{option.label}</OptionLabel>
             </OptionItem>
           ))
         )}
       </DropdownContainer>
+      )}
 
       {/* Below Chips (if enabled) */}
       {showChips && chipsPosition === 'below' && renderBelowChips()}
@@ -1065,7 +1109,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
               {required && <FieldImportance variant="asterisk" style="normal" />}
             </LeftLabelContainer>
           )}
-          <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+          <div ref={anchorRef} style={{ flex: 1, minWidth: 0, position: 'relative' }}>
             {inputBlock}
           </div>
         </LeftLabelWrapper>
@@ -1078,7 +1122,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
               {required && <FieldImportance variant="asterisk" style="normal" />}
             </LabelContainer>
           )}
-          {inputBlock}
+          <div ref={anchorRef}>{inputBlock}</div>
         </>
       )}
     </SelectWrapper>
