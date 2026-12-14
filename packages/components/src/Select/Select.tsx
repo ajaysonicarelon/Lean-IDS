@@ -28,6 +28,8 @@ import { HelpingText } from '../HelpingText';
 import { Icon } from '../Icon';
 import { InputField } from '../InputField';
 import { RadioButton } from '../RadioButton';
+import { Tooltip } from '../Tooltip';
+import { Typography } from '../Typography';
 import { SelectProps } from './Select.types';
 
 // Lazy load react-window for virtual scrolling (optional peer dependency)
@@ -296,6 +298,46 @@ const MoreChip = styled.div`
   &:hover {
     background: ${({ theme }) => theme.colors.palette.neutral[300]};
   }
+
+  &:focus-visible {
+    outline: ${({ theme }) => theme.borderWidth[2]} solid ${({ theme }) => theme.colors.semantic.focus.indicator};
+    outline-offset: ${({ theme }) => theme.borderWidth[1]};
+  }
+`;
+
+// List of hidden selections shown in the "+N More" tooltip
+const MoreTooltipList = styled.ul`
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing[1]};
+  max-height: 12.5rem; /* 200px - scroll long lists */
+  overflow-y: auto;
+  overscroll-behavior: contain; /* don't scroll the page (and detach the tooltip) at list edges */
+  word-break: break-word;
+`;
+
+// Option-like row inside the "+N More" tooltip
+const MoreTooltipItem = styled.li`
+  display: flex;
+  align-items: flex-start;
+  gap: ${({ theme }) => theme.spacing[2]};
+  padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
+  background: ${({ theme }) => theme.colors.palette.primary[50]};
+  border: ${({ theme }) => theme.borderWidth[1]} solid ${({ theme }) => theme.colors.palette.neutral[200]};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  color: ${({ theme }) => theme.colors.palette.neutral[900]};
+  line-height: 1.35;
+
+  /* Check icon aligned with the first text line */
+  & > svg,
+  & > span:first-child {
+    flex-shrink: 0;
+    margin-top: ${({ theme }) => theme.borderWidth[2]};
+    color: ${({ theme }) => theme.colors.palette.primary[600]};
+  }
 `;
 
 // Placeholder text for inline chips
@@ -386,6 +428,14 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
   const [focusedIndex, setFocusedIndex] = useState(-1);
   
   const [visibleInlineChips, setVisibleInlineChips] = useState<number>(maxInlineChips || 0);
+  const [moreTooltipPos, setMoreTooltipPos] = useState<{ x: number; y: number } | null>(null);
+  const moreTooltipHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const moreTooltipRef = useRef<HTMLDivElement>(null);
+  const cancelMoreTooltipHide = useCallback(() => {
+    if (moreTooltipHideTimer.current) clearTimeout(moreTooltipHideTimer.current);
+    moreTooltipHideTimer.current = null;
+  }, []);
+  useEffect(() => cancelMoreTooltipHide, [cancelMoreTooltipHide]);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -759,21 +809,82 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
     // If maxInlineChips is set, show limited chips with "+N More"
     if (maxInlineChips > 0 && visibleInlineChips < value.length) {
       const visibleChips = value.slice(0, visibleInlineChips);
-      const hiddenCount = value.length - visibleInlineChips;
-      
+      const hiddenLabels = value
+        .slice(visibleInlineChips)
+        .map((val) => options.find((opt) => opt.value === val)?.label ?? val);
+      const hiddenCount = hiddenLabels.length;
+
+      // Anchor the tooltip directly below the chip (arrow touching it), aligned with the chip center
+      const showMoreTooltip = (e: React.SyntheticEvent<HTMLElement>) => {
+        cancelMoreTooltipHide();
+        const rect = e.currentTarget.getBoundingClientRect();
+        setMoreTooltipPos({ x: rect.left + rect.width / 2 - 18, y: rect.bottom + 6 });
+      };
+      const hideMoreTooltip = () => {
+        cancelMoreTooltipHide();
+        setMoreTooltipPos(null);
+      };
+      // Delay hiding so the pointer can move from the chip into the tooltip (to select/copy text)
+      // Stay open while the pointer or focus is inside the tooltip (scrolling, selecting, scrollbar drag)
+      const scheduleMoreTooltipHide = () => {
+        cancelMoreTooltipHide();
+        moreTooltipHideTimer.current = setTimeout(() => {
+          const el = moreTooltipRef.current;
+          if (el && (el.matches(':hover') || el.contains(document.activeElement))) return;
+          setMoreTooltipPos(null);
+        }, 200);
+      };
+      // Keep clicks/selection inside the portaled tooltip from bubbling to the trigger
+      const stopTooltipEvent = (e: React.SyntheticEvent) => e.stopPropagation();
+
       return (
         <InlineChipsWrapper>
           {visibleChips.map((val) => renderChip(val))}
-          <MoreChip 
+          <MoreChip
             onClick={(e) => {
               e.stopPropagation();
+              hideMoreTooltip();
               onMoreChipsClick?.();
             }}
+            onMouseEnter={showMoreTooltip}
+            onMouseLeave={scheduleMoreTooltipHide}
+            onFocus={showMoreTooltip}
+            onBlur={scheduleMoreTooltipHide}
             role="button"
-            aria-label={`${hiddenCount} more items selected`}
+            tabIndex={disabled ? -1 : 0}
+            aria-label={`${hiddenCount} more items selected: ${hiddenLabels.join(', ')}`}
           >
             +{hiddenCount} More
           </MoreChip>
+          <Tooltip
+            ref={moreTooltipRef}
+            visible={!!moreTooltipPos}
+            x={moreTooltipPos?.x}
+            y={moreTooltipPos?.y}
+            variant="pointer"
+            pointerPosition="top"
+            heading={`${hiddenCount} more selected`}
+            customDescription={
+              <MoreTooltipList>
+                {hiddenLabels.map((lbl, i) => (
+                  <MoreTooltipItem key={`${lbl}-${i}`}>
+                    <Icon name="Check" size="small" />
+                    <Typography variant="caption" weight="medium" style={{ lineHeight: 'inherit', color: 'inherit' }}>
+                      {lbl}
+                    </Typography>
+                  </MoreTooltipItem>
+                ))}
+              </MoreTooltipList>
+            }
+            onMouseEnter={cancelMoreTooltipHide}
+            onMouseLeave={scheduleMoreTooltipHide}
+            onBlur={scheduleMoreTooltipHide}
+            onWheel={stopTooltipEvent}
+            onEscape={hideMoreTooltip}
+            onClick={stopTooltipEvent}
+            onMouseDown={stopTooltipEvent}
+            style={{ userSelect: 'text', cursor: 'text' }}
+          />
         </InlineChipsWrapper>
       );
     }
@@ -784,7 +895,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((
         {value.map((val) => renderChip(val))}
       </InlineChipsWrapper>
     );
-  }, [multiple, value, placeholder, visibleInlineChips, maxInlineChips, renderChip, onMoreChipsClick]);
+  }, [multiple, value, options, placeholder, visibleInlineChips, maxInlineChips, renderChip, onMoreChipsClick, moreTooltipPos, disabled, cancelMoreTooltipHide]);
   
   // Render below chips (all visible, wrapping)
   const renderBelowChips = useCallback(() => {
