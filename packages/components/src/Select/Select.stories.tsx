@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { Select } from './Select';
 import { Typography } from '../Typography';
+import { Select } from './Select';
 
 const meta: Meta<typeof Select> = {
   title: 'Components/Select',
@@ -188,6 +188,8 @@ const countries = [
   { value: 'cn', label: 'China' },
   { value: 'in', label: 'India' },
   { value: 'br', label: 'Brazil' },
+  { value: 'gb-nir', label: 'United Kingdom of Great Britain and Northern Ireland nited Kingdom of Great Britain and Northern Ireland' },
+  { value: 'cd', label: 'Democratic Republic of the Congo (Kinshasa)' }  
 ];
 
 const fruits = [
@@ -196,6 +198,9 @@ const fruits = [
   { value: 'orange', label: 'Orange' },
   { value: 'grape', label: 'Grape' },
   { value: 'mango', label: 'Mango' },
+  { value: 'honeycrisp', label: 'Honeycrisp Apple from the Organic Orchards of Washington State Valley' },
+  { value: 'alphonso', label: 'Alphonso Mango (Premium Ratnagiri Variety, Hand-Picked and Naturally Ripened)' },
+  { value: 'dragonfruit', label: 'Red-Fleshed Dragon Fruit Imported from the Tropical Farms of Southeast Asia' },
 ];
 
 // Wrapper component to handle state
@@ -441,7 +446,7 @@ export const Disabled: Story = {
  */
 export const BelowChips: Story = {
   render: () => {
-    const [value, setValue] = useState<string[]>(['us', 'uk', 'ca', 'au', 'de']);
+    const [value, setValue] = useState<string[]>(['us', 'gb-nir', 'ca', 'cd', 'vc']);
     
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px' }}>
@@ -501,7 +506,7 @@ export const InlineChipsManualLimit: Story = {
           Use maxInlineChips prop to limit how many chips show inline. Remaining shown as "+N More".
         </Typography>
         
-        <div style={{ width: '600px' }}>
+        <div style={{ width: '400px' }}>
           <Select
             label="Select Fruits"
             placeholder="Select fruits..."
