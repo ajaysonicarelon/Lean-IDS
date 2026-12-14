@@ -10,7 +10,7 @@ export { Accordion } from './Accordion';
 export type { AccordionProps } from './Accordion';
 
 export { Panel } from './Panel';
-export type { PanelProps } from './Panel';
+export type { PanelProps, PanelTitleTemplateProps } from './Panel';
 
 export { InputField } from './InputField';
 export type { InputFieldProps, InputSize, InputState, InputType } from './InputField';

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React, { useState } from 'react';
+import styled from 'styled-components';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { RadioButton } from '../RadioButton';
 import { Select } from '../Select';
 import { Typography } from '../Typography';
 import { Panel } from './Panel';
@@ -54,6 +56,25 @@ import { Panel, Select, Button } from '@ajaysoni7832/lean-ids-components';
 <Panel title="Controlled" open={open} onClose={() => setOpen(false)} />
 \`\`\`
 
+## Custom Title Template
+
+Use \`titleIcon\` for a simple icon + title, or \`titleTemplate\` to render any component as the title.
+Combine with \`bordered={false}\`, \`showDividers={false}\` and \`closable={false}\` for section headers that group other panels.
+
+\`\`\`tsx
+<Panel
+  bordered={false}
+  showDividers={false}
+  closable={false}
+  title="Incident Management"
+  titleTemplate={({ title, titleId }) => (
+    <SectionHeading id={titleId} icon={<Icon name="Warning" />}>{title}</SectionHeading>
+  )}
+>
+  <Panel title="Incident Category" closable={false}>…</Panel>
+</Panel>
+\`\`\`
+
 ## Layout
 
 - **Header** – rendered when there is a \`title\`, \`headerTools\` or a close button (\`closable\`, on by default). Tools are right-aligned; the close button is always last.
@@ -91,6 +112,11 @@ import { Panel, Select, Button } from '@ajaysoni7832/lean-ids-components';
       control: 'select',
       options: ['regular', 'medium', 'semibold', 'bold'],
       description: 'Typography weight for a string title',
+    },
+    titleIcon: { control: false, description: 'Icon rendered before the default title' },
+    titleTemplate: {
+      control: false,
+      description: 'Custom title template (node or `({ title, titleId, close }) => node`); replaces default title rendering',
     },
     headerTools: { control: false, description: 'Actions rendered on the right of the header' },
     footerContent: { control: false, description: 'Content rendered on the left of the footer' },
@@ -322,6 +348,130 @@ export const FooterButtonsOnly: Story = {
           value={status}
           onChange={(v) => setStatus(v as string)}
         />
+      </Panel>
+    );
+  },
+};
+
+export const WithTitleIcon: Story = {
+  name: 'Title with Icon',
+  args: {
+    title: 'Incident Category',
+    titleIcon: <Icon name="Category" size="small" />,
+    closable: false,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Custom title template: section heading with icon and trailing rule
+// ---------------------------------------------------------------------------
+
+const SectionHeading = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing[3]};
+  width: 100%;
+`;
+
+const SectionRule = styled.span`
+  flex: 1;
+  height: ${({ theme }) => theme.borderWidth[1]};
+  background: ${({ theme }) => theme.colors.semantic.border.default};
+`;
+
+const CardRow = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.spacing[5]};
+  flex: 1;
+  min-height: 0;
+`;
+
+const CardPlaceholder = styled.div`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ${({ theme }) => theme.colors.semantic.text.secondary};
+`;
+
+export const CustomTitleTemplate: Story = {
+  name: 'Custom Title Template (Section)',
+  decorators: [(Story) => <div style={{ display: 'flex' }}><Story /></div>],
+  args: {
+    title: 'Incident Management',
+    bordered: false,
+    showDividers: false,
+    closable: false,
+    bodyStyle: { paddingTop: 0 },
+    titleTemplate: ({ title, titleId }) => (
+      <SectionHeading>
+        <Icon name="Warning" size="medium" />
+        <Typography variant="headingM" weight="bold" as="h2">
+          <span id={titleId}>{title}</span>
+        </Typography>
+        <SectionRule aria-hidden="true" />
+      </SectionHeading>
+    ),
+  },
+  render: (args) => {
+    const [category, setCategory] = useState('edl');
+    const [range, setRange] = useState('7d');
+    return (
+      <Panel {...args}>
+        <CardRow>
+          <Panel
+            title="Incident Category"
+            closable={false}
+            showDividers={false}
+            style={{ flex: 1, minHeight: 240 }}
+            headerTools={
+              <Select
+                size="small"
+                showLeadingIcon={false}
+                options={[
+                  { value: 'edl', label: 'EDL' },
+                  { value: 'aws', label: 'AWS' },
+                ]}
+                value={category}
+                onChange={(v) => setCategory(v as string)}
+                style={{ width: 120 }}
+              />
+            }
+          >
+            <Typography variant="caption">Environment Issue – 1</Typography>
+          </Panel>
+
+          <Panel title="Cloud Service Type" closable={false} showDividers={false} style={{ flex: 1, minHeight: 240 }}>
+            <CardPlaceholder>Chart</CardPlaceholder>
+          </Panel>
+
+          <Panel
+            title="Timeline"
+            closable={false}
+            showDividers={false}
+            style={{ flex: 1, minHeight: 240 }}
+            headerTools={
+              <>
+                <RadioButton
+                  name="timeline-range"
+                  value="7d"
+                  label="7 Days"
+                  checked={range === '7d'}
+                  onChange={() => setRange('7d')}
+                />
+                <RadioButton
+                  name="timeline-range"
+                  value="6m"
+                  label="6 Months"
+                  checked={range === '6m'}
+                  onChange={() => setRange('6m')}
+                />
+              </>
+            }
+          >
+            <CardPlaceholder>Timeline chart ({range === '7d' ? '7 days' : '6 months'})</CardPlaceholder>
+          </Panel>
+        </CardRow>
       </Panel>
     );
   },

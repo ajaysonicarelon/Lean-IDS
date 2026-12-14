@@ -35,7 +35,16 @@ export const PanelHeader = styled.div<{ $divider: boolean }>`
 export const PanelTitle = styled.div`
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing[3]};
   color: ${({ theme }) => theme.colors.semantic.text.primary};
+`;
+
+export const PanelTitleIcon = styled.span`
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 `;
 
 export const PanelTools = styled.div`

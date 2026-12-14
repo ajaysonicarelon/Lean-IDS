@@ -2,6 +2,18 @@ import { CSSProperties, ElementType, HTMLAttributes, ReactNode } from 'react';
 import type { TypographyVariant, TypographyWeight } from '../Typography';
 
 /**
+ * Context passed to a `titleTemplate` render function.
+ */
+export interface PanelTitleTemplateProps {
+  /** The `title` prop value */
+  title?: ReactNode;
+  /** Id used by the panel's aria-labelledby */
+  titleId: string;
+  /** Close the panel (same as clicking the close button) */
+  close: () => void;
+}
+
+/**
  * Panel Component Props
  *
  * A container with a header (title + tools), a body, and an optional footer (content + tools).
@@ -31,6 +43,20 @@ export interface PanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
    * @default 'semibold'
    */
   titleWeight?: TypographyWeight;
+
+  /**
+   * Icon rendered before the default title.
+   * @example titleIcon={<Icon name="Warning" size="small" />}
+   */
+  titleIcon?: ReactNode;
+
+  /**
+   * Custom title template. Replaces the default title rendering (icon + Typography).
+   * Pass a node, or a function that receives the title context.
+   * Set `id={titleId}` on your heading element to keep the panel's aria-labelledby wired up.
+   * @example titleTemplate={({ title }) => <SectionHeading icon={<WarningIcon />}>{title}</SectionHeading>}
+   */
+  titleTemplate?: ReactNode | ((props: PanelTitleTemplateProps) => ReactNode);
 
   /**
    * Actions rendered on the right side of the header (buttons, icons, menus).

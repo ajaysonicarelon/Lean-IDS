@@ -1,2 +1,3 @@
 export { Panel } from './Panel';
-export type { PanelProps } from './Panel.types';
+export type { PanelProps, PanelTitleTemplateProps } from './Panel.types';
+

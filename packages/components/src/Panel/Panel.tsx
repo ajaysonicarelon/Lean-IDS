@@ -21,6 +21,7 @@ import {
   PanelFooterContent,
   PanelHeader,
   PanelTitle,
+  PanelTitleIcon,
   PanelTools,
 } from './Panel.styles';
 import { PanelProps } from './Panel.types';
@@ -50,6 +51,8 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(
       title,
       titleVariant = 'headingS',
       titleWeight = 'semibold',
+      titleIcon,
+      titleTemplate,
       headerTools,
       closable = true,
       open,
@@ -89,7 +92,8 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(
     };
 
     const hasHeaderTools = hasContent(headerTools) || closable;
-    const renderHeader = showHeader && (hasContent(title) || hasHeaderTools);
+    const hasTitle = hasContent(title) || !!titleTemplate;
+    const renderHeader = showHeader && (hasTitle || hasHeaderTools);
     const hasFooterContent = hasContent(footerContent);
     const hasFooterTools = hasContent(footerTools);
     const renderFooter = showFooter && (hasFooterContent || hasFooterTools);
@@ -102,18 +106,29 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(
         $bordered={bordered}
         className={className}
         style={style}
-        aria-labelledby={renderHeader && hasContent(title) ? titleId : undefined}
+        aria-labelledby={renderHeader && hasTitle ? titleId : undefined}
         {...restProps}
       >
         {renderHeader && (
           <PanelHeader $divider={showDividers} className={headerClassName} style={headerStyle}>
-            <PanelTitle id={titleId}>
-              {typeof title === 'string' ? (
-                <Typography variant={titleVariant} weight={titleWeight} as="h2">
-                  {title}
-                </Typography>
+            <PanelTitle id={titleTemplate ? undefined : titleId}>
+              {titleTemplate ? (
+                typeof titleTemplate === 'function' ? (
+                  titleTemplate({ title, titleId, close: handleClose })
+                ) : (
+                  titleTemplate
+                )
               ) : (
-                title
+                <>
+                  {titleIcon && <PanelTitleIcon aria-hidden="true">{titleIcon}</PanelTitleIcon>}
+                  {typeof title === 'string' ? (
+                    <Typography variant={titleVariant} weight={titleWeight} as="h2">
+                      {title}
+                    </Typography>
+                  ) : (
+                    title
+                  )}
+                </>
               )}
             </PanelTitle>
             {hasHeaderTools && (
