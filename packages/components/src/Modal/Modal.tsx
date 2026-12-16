@@ -20,7 +20,7 @@
  * - Proper ARIA attributes and keyboard navigation
  */
 
-import React, { useEffect, useRef, useId, forwardRef, useCallback } from 'react';
+import React, { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
 import styled, { css } from 'styled-components';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
@@ -595,6 +595,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     };
 
     const Container = as || 'div';
+    const footerContent = renderFooter();
 
     return (
       <Overlay
@@ -621,7 +622,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
           style={style}
           role={role}
           aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy || titleId}
+          aria-labelledby={ariaLabelledBy || (ariaLabel ? undefined : titleId)}
           aria-describedby={ariaDescribedBy || (description ? descriptionId : undefined)}
           aria-modal={ariaModal}
           {...restProps}
@@ -637,8 +638,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
             {renderBody()}
           </Body>
 
-          {/* Footer */}
-          <Footer className={footerClassName}>{renderFooter()}</Footer>
+          {/* Footer (omitted when customFooter renders nothing) */}
+          {footerContent != null && footerContent !== false && (
+            <Footer className={footerClassName}>{footerContent}</Footer>
+          )}
 
           {/* Loading Overlay */}
           {isLoading && (
