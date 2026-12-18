@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React, { useState } from 'react';
-import { Modal } from './Modal';
 import { Button } from '../Button';
 import { InputField } from '../InputField';
 import { Typography } from '../Typography';
+import { Modal } from './Modal';
 
 const meta: Meta<typeof Modal> = {
   title: 'Components/Modal',
@@ -182,6 +182,46 @@ export const Default: Story = {
               <Typography variant="body">• Close button</Typography>
               <Typography variant="body">• Scrollable body</Typography>
               <Typography variant="body">• Footer with Reset, Cancel, and Submit buttons</Typography>
+            </div>
+          </div>
+        </Modal>
+      </div>
+    );
+  },
+};
+
+/**
+ * Modal without header and footer.
+ * Use customHeader={() => null} and customFooter={() => null} to render only the body — handy for
+ * custom content such as previews, media or embedded forms that bring their own actions.
+ * Give it an aria-label since there is no title.
+ */
+export const WithoutHeaderAndFooter: Story = {
+  name: 'Without Header & Footer',
+  render: () => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <div>
+        <Button onClick={() => setIsOpen(true)}>Open Body-only Modal</Button>
+        <Modal
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          aria-label="Body-only modal"
+          customHeader={() => null}
+          customFooter={() => null}
+          size="small"
+        >
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <Typography variant="headingM" weight="semibold">Body only</Typography>
+            <Typography variant="body">
+              This modal has no header or footer — the content is fully in your control. Press Escape, click the
+              overlay or use your own button to close it.
+            </Typography>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button variant="primary" size="medium" onClick={() => setIsOpen(false)}>
+                Close
+              </Button>
             </div>
           </div>
         </Modal>
