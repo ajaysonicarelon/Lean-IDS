@@ -162,6 +162,13 @@ export type { DonutChartData, DonutChartProps } from './DonutChart';
 export { BarChart } from './BarChart';
 export type { BarChartData, BarChartOrientation, BarChartProps, BarMetric } from './BarChart';
 
+export { IsometricCylinderChart } from './IsometricCylinderChart';
+export type {
+    IsometricCylinderChartData,
+    IsometricCylinderChartProps,
+    IsometricCylinderLabelPosition
+} from './IsometricCylinderChart';
+
 export { Typography } from './Typography';
 export type { TypographyAlign, TypographyCodeSize, TypographyElement, TypographyProps, TypographyVariant, TypographyWeight } from './Typography';
 
