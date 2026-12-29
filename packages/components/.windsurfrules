@@ -44,7 +44,21 @@ Import ONLY from:
 
 ## 📦 LEAN IDS COMPONENTS AVAILABLE
 
-Button, Input, Checkbox, Radio, Select, TextArea, Toggle, Avatar, Badge, Brand, Card, Chip, Divider, Icon, Link, MenuItem, Tooltip, PageLayout, TopHeader, SideNavigation, Footer, PageHeader, Breadcrumb
+Button, Input, Checkbox, Radio, Select, TextArea, Toggle, Avatar, Badge, Brand, Card, Chip, Divider, EmptyState, Icon, Link, MenuItem, Skeleton, Spinner, Tooltip, PageLayout, TopHeader, SideNavigation, Footer, PageHeader, Breadcrumb
+
+### Card (general-purpose container):
+```tsx
+// Header, body and footer are ALL optional; actions/footer accept any component
+<Card title="Claims" description="Last 30 days" actions={<Select … />} footer={<Button>Open</Button>}>
+  Body
+</Card>
+
+// Compound API for full control
+<Card><Card.Header title="…" /><Card.Body>…</Card.Body><Card.Footer>…</Card.Footer></Card>
+```
+- Clickable: `onClick` / `href` — Selectable: `selectable` + `selected` / `onSelectedChange` — no title? pass `actionLabel`
+- States: `isLoading` · `isEmpty` · `isInvalid` + `onRetry` · `disabled`
+- ❌ Never build a custom bordered div, never wrap Card in `<a>`/`<button>`, never put raw `<h2>`/`<p>` for the title
 
 ### Table Components:
 - **AdvancedDataTable** — PREFERRED: full table with toolbar (title, search, filter, download, settings), sorting, selection, pagination, column management

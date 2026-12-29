@@ -5,25 +5,29 @@ A comprehensive React component library for building consistent, accessible user
 [![npm version](https://img.shields.io/npm/v/@ajaysoni7832/lean-ids-components.svg)](https://www.npmjs.com/package/@ajaysoni7832/lean-ids-components)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-## 🎉 What's New in v1.8.0
+## 🎉 What's New in v1.9.0
 
-Current Version: **1.8.0**
+Current Version: **1.9.0**
 
 ### 🎉 New Components
-- ✅ **Stepper** — Enterprise-grade step-by-step wizard indicator with horizontal/vertical orientations, 3 sizes, 4 semantic types (default/safe/warning/alert), per-step status (completed/active/incomplete/error/disabled), optional click navigation, custom icons, and error messages. Exports `Stepper`, `StepIndicator`, and `StepConnector` primitives for custom layouts.
+- ✅ **Card** — General-purpose content container with optional header/body/footer, hybrid props + compound API (`Card.Header`, `Card.Body`, …), 4 variants (outlined/elevated/filled/ghost), media slot, clickable & selectable modes, and loading/empty/error states.
+- ✅ **Spinner**, **Skeleton**, **EmptyState** — New shared primitives for loading and empty states, used by Card and Modal.
 
-### ✨ Select Enhancements
-- ✅ **Viewport-aware dropdown positioning** — The dropdown now measures available space above and below the trigger, flips upward when space below is cramped, and caps its height so it never overflows the viewport.
+### ✨ Menu Enhancements
+- ✅ **`MenuItem.childItems`** — Menu items now open a `NestedMenuOverlay` automatically; supports unlimited nesting and `nestedMenuTrigger` ('hover' | 'click').
+- ✅ **`TopHeaderMenuItem.children`** — Top header nav items get the same nested dropdown support.
 
-### ✨ Table Enhancements
-- ✅ **`onFilter` prop** — The filter button in the default toolbar now wires to a real `onFilter` handler instead of a no-op.
-- ✅ **Toolbar buttons now opt-in** — `showFilter`, `showDownload`, and `showSettings` now default to `false`; only enable buttons you wire handlers for.
-- ✅ **`ColumnConfig.sortable`** — New flag to disable sorting on individual columns.
+### ✨ Select & Chip Fixes
+- ✅ **Select dropdown now portaled** — Renders on `document.body` with fixed positioning, so opening it no longer grows the parent or lets scrollbars close it; repositions on resize/scroll and renders above Modal/Drawer. Long option labels and chips truncate with a hover tooltip.
+- ✅ **Chip** — `max-width: 100%` default with ellipsis truncation keeps chips inside their container.
+
+### ✨ Modal Enhancements
+- ✅ **Loading/empty states** now use the shared `Spinner` and `EmptyState` primitives; added header-less/footer-less usage.
 
 ### 📦 Installation
 
 ```bash
-npm install @ajaysoni7832/lean-ids-components@1.8.0 @ajaysoni7832/lean-ids-tokens@1.8.0
+npm install @ajaysoni7832/lean-ids-components@1.9.0 @ajaysoni7832/lean-ids-tokens@1.9.0
 ```
 
 📖 **[Read Full Release Notes](./RELEASE_NOTES.md)** | **[Migration Guide](./MIGRATION_GUIDE.md)**
@@ -149,7 +153,11 @@ function MyComponent() {
 ### Display Components
 - **Avatar** - User profile pictures or initials (3 sizes, 7 colors)
 - **Badge** - Status indicators
+- **Card** - General-purpose container with optional header (title, description, actions slot), body, footer and media; clickable / selectable; loading, empty and error states
 - **Chip** - Removable tags
+- **EmptyState** - "Nothing to show" block with icon, title, description and action
+- **Skeleton** - Loading placeholders (text, rectangular, circular)
+- **Spinner** - Accessible loading indicator
 - **Toast** - Temporary notifications
 - **AlertBanner** - Persistent alerts
 - **InlineMessage** - Contextual messages

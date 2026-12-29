@@ -19,6 +19,9 @@ A dropdown select component with search functionality and support for single or 
 
 ✅ **Multi-select chips display** - NEW! Inline & below modes  
 ✅ **Smart overflow calculation** - NEW! Auto "+N More" chip  
+✅ **"+N More" tooltip** - NEW! Hover/focus the chip to see all hidden selections by name  
+✅ **Portal dropdown** - NEW! Renders on document.body, never clipped by parent overflow  
+✅ **Modal/Drawer safe** - NEW! Uses zIndex.popover token, displays above overlays  
 ✅ **Performance optimized** - NEW! Memoization, debouncing, virtual scrolling  
 ✅ **forwardRef support** - NEW!  
 ✅ **Polymorphic 'as' prop** - NEW!  
@@ -504,6 +507,7 @@ export const InlineChipsManualLimit: Story = {
         <Typography variant="headingM" weight="semibold">Inline Chips - Manual Limit</Typography>
         <Typography variant="body">
           Use maxInlineChips prop to limit how many chips show inline. Remaining shown as "+N More".
+          Hover or focus the "+N More" chip to see a tooltip listing every hidden selection by name.
         </Typography>
         
         <div style={{ width: '400px' }}>
@@ -525,7 +529,8 @@ export const InlineChipsManualLimit: Story = {
         </div>
         
         <Typography variant="caption" style={{ color: '#666' }}>
-          Only 3 chips shown due to maxInlineChips=3. Click "+N More" to see all.
+          Only 3 chips shown due to maxInlineChips=3. Hover or focus "+N More" to preview hidden selections.
+          Click "+N More" to trigger onMoreChipsClick (e.g. open a modal).
         </Typography>
       </div>
     );
@@ -534,12 +539,17 @@ export const InlineChipsManualLimit: Story = {
     docs: {
       description: {
         story: `
-Use \`maxInlineChips\` prop to manually limit visible chips:
+Use \`maxInlineChips\` to limit visible chips. The "+N More" chip shows a tooltip on hover/focus
+listing every hidden selection by name. Click it to trigger \`onMoreChipsClick\`.
+
 \`\`\`tsx
 <Select
   showChips={true}
   chipsPosition="inline"
-  maxInlineChips={3}  // Show max 3 chips
+  maxInlineChips={3}        // Show max 3 chips, rest behind "+N More"
+  onMoreChipsClick={() => { // Optional: open a modal/drawer with all selections
+    openSelectionModal();
+  }}
 />
 \`\`\`
         `,
@@ -1038,6 +1048,22 @@ export const ComponentMaturity: Story = {
           <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• onAfterOpen/Close</Typography>
           <Typography variant="caption" style={{ display: 'block' }}>• onSearchChange</Typography>
         </div>
+
+        <div style={{ padding: '16px', background: '#f5f5f5', borderRadius: '8px' }}>
+          <Typography variant="headingS" weight="semibold" style={{ marginBottom: '12px' }}>✅ Portal Dropdown</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Renders on document.body</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Never clipped by overflow</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Safe inside Modal &amp; Drawer</Typography>
+          <Typography variant="caption" style={{ display: 'block' }}>• zIndex.popover token</Typography>
+        </div>
+
+        <div style={{ padding: '16px', background: '#f5f5f5', borderRadius: '8px' }}>
+          <Typography variant="headingS" weight="semibold" style={{ marginBottom: '12px' }}>✅ "+N More" Tooltip</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Hover/focus to preview hidden</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Full label per item, scrollable</Typography>
+          <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Keyboard accessible (Tab + Esc)</Typography>
+          <Typography variant="caption" style={{ display: 'block' }}>• aria-label lists all names</Typography>
+        </div>
       </div>
       
       <div style={{ marginTop: '16px', padding: '16px', background: '#e3f2fd', borderRadius: '8px', borderLeft: '4px solid #2196f3' }}>
@@ -1045,6 +1071,7 @@ export const ComponentMaturity: Story = {
         <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• 10 new props</Typography>
         <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• 7 new event callbacks</Typography>
         <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• 4 className override points</Typography>
+        <Typography variant="caption" style={{ display: 'block', marginBottom: '4px' }}>• Portal dropdown (overflow safe)</Typography>
         <Typography variant="caption" style={{ display: 'block' }}>• Zero breaking changes</Typography>
       </div>
     </div>

@@ -31,6 +31,19 @@ const preview: Preview = {
         inline: true,
         iframeHeight: 400,
       },
+      // Enable the "Code" tab in the addon panel (sits alongside Controls/Actions/A11y)
+      // on every story's Canvas view
+      codePanel: true,
+      source: {
+        // 'dynamic' forces the JSX decorator to capture rendered output for
+        // ALL stories, including those with custom render functions (not just args-based ones)
+        type: 'dynamic',
+        // Always show code expanded — no need to click "Show code"
+        state: 'open',
+        // Format the snippet for readability
+        format: 'dedent',
+        language: 'tsx',
+      },
     },
     options: {
       storySort: {

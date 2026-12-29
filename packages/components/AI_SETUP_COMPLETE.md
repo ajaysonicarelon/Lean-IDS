@@ -87,7 +87,7 @@ For new projects:
 ## 📋 Components Available
 
 ### **Core UI:**
-Button, Input, Checkbox, Radio, Select, TextArea, Toggle, Avatar, Badge, Card, Chip, Divider, Icon, Link, Tooltip
+Button, Input, Checkbox, Radio, Select, TextArea, Toggle, Avatar, Badge, Card, Chip, Divider, EmptyState, Icon, Link, Skeleton, Spinner, Tooltip
 
 ### **Layout:**
 PageLayout, TopHeader, SideNavigation, Footer, PageHeader, Breadcrumb, MenuItem, Brand

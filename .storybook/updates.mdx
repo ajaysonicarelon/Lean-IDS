@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 {`
   // Mark updates as viewed when user visits this page
   if (typeof window !== 'undefined') {
-    const currentVersion = '1.8.0';
+    const currentVersion = '1.9.0';
     const lastViewedVersion = localStorage.getItem('lean-ids-last-viewed-version');
     
     // Mark as viewed
@@ -217,7 +217,7 @@ import { useEffect } from 'react';
     <div className="icon">🔔</div>
     <div className="content">
       <div className="title">New Update Available!</div>
-      <div className="message">Version 1.8.0 has been released. Check out the latest changes below.</div>
+      <div className="message">Version 1.9.0 has been released. Check out the latest changes below.</div>
     </div>
   </div>
 </div>
@@ -225,7 +225,7 @@ import { useEffect } from 'react';
 <script dangerouslySetInnerHTML={{__html: `
   (function() {
     if (typeof window !== 'undefined') {
-      const currentVersion = '1.8.0';
+      const currentVersion = '1.9.0';
       const lastViewedVersion = localStorage.getItem('lean-ids-last-viewed-version');
       
       // Show banner if user hasn't seen this version
@@ -254,7 +254,7 @@ Stay up to date with the latest changes, improvements, and fixes to the Lean DS 
 
 <div className="stats-container">
   <div className="stat-card">
-    <div className="stat-number">1.8.0</div>
+    <div className="stat-number">1.9.0</div>
     <div className="stat-label">Current Version</div>
   </div>
   <div className="stat-card">
@@ -274,6 +274,85 @@ Stay up to date with the latest changes, improvements, and fixes to the Lean DS 
 ---
 
 ## 🚀 Current Version
+
+<div className="version-container">
+  <div className="version-header">
+    <div className="version-number">v1.9.0</div>
+    <div className="version-date">December 29, 2026</div>
+  </div>
+  <div className="version-content">
+
+    <div className="change-section">
+      <div className="change-title">
+        <span className="change-icon">🎉</span>
+        New Components
+      </div>
+      <ul className="change-list">
+        <li className="change-item critical">
+          <strong>Card</strong> - General-purpose content container with optional header/body/footer, hybrid props + compound API (Card.Header, Card.Body, Card.Footer, Card.Media…), 4 variants (outlined/elevated/filled/ghost), media slot with vertical/horizontal orientation, clickable &amp; selectable modes, and built-in loading/empty/error states.
+        </li>
+        <li className="change-item">
+          <strong>Spinner, Skeleton, EmptyState</strong> - New shared primitives for loading and empty states, used by Card and Modal.
+        </li>
+      </ul>
+    </div>
+
+    <div className="change-section">
+      <div className="change-title">
+        <span className="change-icon">✨</span>
+        Menu Enhancements
+      </div>
+      <ul className="change-list">
+        <li className="change-item">
+          <strong>MenuItem.childItems</strong> - Menu items now automatically open a NestedMenuOverlay with unlimited nesting; new nestedMenuTrigger prop ('hover' | 'click').
+        </li>
+        <li className="change-item">
+          <strong>TopHeaderMenuItem.children</strong> - Top header nav items get the same nested dropdown support with hover or click trigger.
+        </li>
+      </ul>
+    </div>
+
+    <div className="change-section">
+      <div className="change-title">
+        <span className="change-icon">🐛</span>
+        Select &amp; Chip Fixes
+      </div>
+      <ul className="change-list">
+        <li className="change-item critical">
+          <strong>Select dropdown portaled</strong> - The dropdown now renders on document.body with fixed positioning: opening it no longer grows the parent container or adds a scrollbar (clicking that scrollbar used to close the dropdown). Repositions on resize/scroll and sits above Modal and Drawer via the popover z-index token.
+        </li>
+        <li className="change-item">
+          <strong>Long labels truncated</strong> - Long option labels and selected chips now truncate with an ellipsis and show the full text on hover.
+        </li>
+        <li className="change-item">
+          <strong>Chip containment</strong> - Chips default to max-width: 100% with ellipsis so they never overflow their container.
+        </li>
+      </ul>
+    </div>
+
+    <div className="change-section">
+      <div className="change-title">
+        <span className="change-icon">✨</span>
+        Modal Enhancements
+      </div>
+      <ul className="change-list">
+        <li className="change-item">
+          <strong>Loading &amp; empty states</strong> - Now powered by the shared Spinner and EmptyState primitives; supports header-less and footer-less layouts.
+        </li>
+      </ul>
+    </div>
+
+    <div className="migration-note">
+      <strong>📦 Installation</strong>
+      <code>npm install @ajaysoni7832/lean-ids-components@1.9.0 @ajaysoni7832/lean-ids-tokens@1.9.0</code>
+    </div>
+
+  </div>
+</div>
+
+---
+
+## 📋 Previous Versions
 
 <div className="version-container">
   <div className="version-header">
@@ -333,8 +412,6 @@ Stay up to date with the latest changes, improvements, and fixes to the Lean DS 
 </div>
 
 ---
-
-## 📋 Previous Versions
 
 <div className="version-container">
   <div className="version-header">

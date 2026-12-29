@@ -83,8 +83,11 @@ import { Card } from '@ajaysoni7832/lean-ids-components';
 - Avatar
 - Badge
 - Brand
-- Card
+- Card (+ Card.Header / Card.Body / Card.Footer / Card.Media / Card.Title / Card.Description / Card.Actions)
 - Chip
+- EmptyState
+- Skeleton
+- Spinner
 - Divider
 - Icon
 - Link
@@ -421,14 +424,13 @@ When creating new features or components:
 **Need a form?**
 ```tsx
 // ✅ CORRECT - Use Lean DS components
-import { Input, Button, Card } from '@ajaysoni7832/lean-ids-components';
+import { InputField, Button, Card } from '@ajaysoni7832/lean-ids-components';
 
 function LoginForm() {
   return (
-    <Card>
-      <Input label="Email" type="email" />
-      <Input label="Password" type="password" />
-      <Button variant="primary">Login</Button>
+    <Card title="Sign in" footer={<Button variant="primary">Login</Button>}>
+      <InputField label="Email" type="email" />
+      <InputField label="Password" type="password" />
     </Card>
   );
 }
@@ -452,14 +454,46 @@ const CustomChip = styled.div`...`; // Don't do this!
 ```tsx
 // ✅ CORRECT - Compose from Lean DS components
 import { Card, Button, Avatar, Badge } from '@ajaysoni7832/lean-ids-components';
-import { theme } from '@ajaysoni7832/lean-ids-tokens';
 
-const UserCard = styled(Card)`
-  padding: ${({ theme }) => theme.spacing[4]};
-  gap: ${({ theme }) => theme.spacing[2]};
-`;
+<Card
+  title="Jane Doe"
+  description="Primary care physician"
+  leading={<Avatar initials="JD" size="large" />}
+  actions={<Badge label="Active" type="success" />}
+  footer={<Button variant="secondary">View Profile</Button>}
+/>
+```
 
-// Use Lean DS components + theme tokens
+### **Card Rules:**
+
+```tsx
+// ✅ Props API — header, body and footer are all optional
+<Card title="…" description="…" actions={<AnyComponent />} footer={<AnyComponent />} footerAlign="end">
+  Body
+</Card>
+
+// ✅ Compound API — full control
+<Card>
+  <Card.Header title="…" actions={…} />
+  <Card.Body>…</Card.Body>
+  <Card.Footer align="space-between">…</Card.Footer>
+</Card>
+
+// ✅ Clickable / selectable — use props, not wrapper elements
+<Card title="Plan" onClick={open} />            // or href="/plans/gold"
+<Card title="Gold" selectable selected={sel} onSelectedChange={setSel} />
+<Card actionLabel="Open billing" onClick={open}>No title → actionLabel required</Card>
+
+// ✅ States
+<Card title="Claims" isLoading />                       // skeleton (loadingVariant="overlay" for spinner)
+<Card title="Claims" isEmpty emptyMessage="No claims" />
+<Card title="Claims" isInvalid errorMessage="Failed" onRetry={reload} />
+
+// ❌ WRONG
+<div style={{ border: '1px solid #ddd', padding: 16 }}>…</div>   // custom card
+<a href="/x"><Card>…</Card></a>                                   // wrapping in link/button
+<Card><h2>Title</h2><p>Text</p></Card>                            // raw headings → use title/description
+const PaddedCard = styled(Card)`padding: 24px;`;                  // use padding="large"
 ```
 
 ### **Token Usage - MANDATORY:**
@@ -652,7 +686,7 @@ AI: "Lean DS doesn't have a DatePicker. Would you like me to:
 // Components
 import { 
   Button, 
-  Input, 
+  InputField, 
   Card,
   PageLayout,
   SideNavigation 

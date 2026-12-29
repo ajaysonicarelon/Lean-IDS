@@ -23,7 +23,7 @@ This monorepo contains the following packages:
 ### Installation
 
 ```bash
-npm install @ajaysoni7832/lean-ids-components@1.8.0 @ajaysoni7832/lean-ids-tokens@1.8.0
+npm install @ajaysoni7832/lean-ids-components@1.9.0 @ajaysoni7832/lean-ids-tokens@1.9.0
 ```
 
 ### Usage

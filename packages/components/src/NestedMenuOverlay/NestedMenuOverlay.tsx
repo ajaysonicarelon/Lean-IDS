@@ -22,6 +22,38 @@ import {
   LoadingSpinner,
 } from './NestedMenuOverlay.styles';
 
+// Approximate overlay dimensions for viewport collision detection
+const OVERLAY_WIDTH = 245; // 237px + left safe-zone padding
+const ITEM_HEIGHT = 44;
+const VIEWPORT_MARGIN = 4;
+
+/**
+ * Compute a viewport-safe position for a nested overlay.
+ * Prefers opening to the right of the anchor rect; flips to the left
+ * when there isn't room, and shifts up when overflowing the bottom edge.
+ */
+export const getNestedOverlayPosition = (
+  rect: { top: number; left: number; right: number; bottom: number },
+  itemCount: number
+) => {
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024;
+  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 768;
+
+  let left = rect.right;
+  if (left + OVERLAY_WIDTH > viewportW - VIEWPORT_MARGIN) {
+    const flipped = rect.left - OVERLAY_WIDTH;
+    left = flipped >= VIEWPORT_MARGIN ? flipped : Math.max(VIEWPORT_MARGIN, viewportW - OVERLAY_WIDTH - VIEWPORT_MARGIN);
+  }
+
+  const estimatedHeight = itemCount * ITEM_HEIGHT + 16;
+  let top = rect.top;
+  if (top + estimatedHeight > viewportH - VIEWPORT_MARGIN) {
+    top = Math.max(VIEWPORT_MARGIN, viewportH - estimatedHeight - VIEWPORT_MARGIN);
+  }
+
+  return { top, left };
+};
+
 export const NestedMenuOverlay = forwardRef<HTMLDivElement, NestedMenuOverlayProps>((
   {
     as,
@@ -140,10 +172,7 @@ export const NestedMenuOverlay = forwardRef<HTMLDivElement, NestedMenuOverlayPro
 
       // Add 100ms delay before showing nested menu
       hoverTimeoutRef.current = setTimeout(() => {
-        setNestedOverlayPosition({
-          top: rect.top,
-          left: rect.right,
-        });
+        setNestedOverlayPosition(getNestedOverlayPosition(rect, childrenItems.length));
         setNestedItems(childrenItems);
       }, 100);
     }
@@ -187,10 +216,7 @@ export const NestedMenuOverlay = forwardRef<HTMLDivElement, NestedMenuOverlayPro
     if (item.children && item.children.length > 0 && triggerMode === 'click') {
       if (event) {
         const rect = event.currentTarget.getBoundingClientRect();
-        setNestedOverlayPosition({
-          top: rect.top,
-          left: rect.right,
-        });
+        setNestedOverlayPosition(getNestedOverlayPosition(rect, item.children.length));
         setNestedItems(item.children);
       }
       return;

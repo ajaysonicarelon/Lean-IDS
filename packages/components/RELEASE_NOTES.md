@@ -1,3 +1,45 @@
+# Release Notes - Lean DS v1.9.0
+
+**Release Date:** December 29, 2026  
+**Package:** `@ajaysoni7832/lean-ids-components`
+
+---
+
+## 🚀 What's New in v1.9.0
+
+### 🎉 New Components
+
+#### Card — General-Purpose Content Container
+- **Flexible anatomy** — Header, body and footer are all optional; body-only cards supported
+- **Hybrid API** — Use props (`title`, `actions`, `footer`, `media`…) **or** compound sub-components (`Card.Header`, `Card.Title`, `Card.Description`, `Card.Actions`, `Card.Body`, `Card.Footer`, `Card.Media`), plus `customHeader`/`customFooter` render props
+- **Header options** — `description` with `descriptionLines` clamp, `leading` slot, `titleInfo` tooltip, free `actions` slot, `headerAlign`, `actionsPlacement` (start/end/bottom), `headerVerticalAlign`, `titleAs` heading level
+- **Variants & layout** — `variant` (outlined/elevated/filled/ghost), `size`, `padding` (incl. `none` for full-bleed media), `dividers`, media slot with vertical/horizontal `orientation`, `fullHeight`, `bodyMaxHeight` scroll body
+- **Interactive** — clickable (`onClick`/`href`/`linkComponent`) and selectable (`selected`/`defaultSelected`/`onSelectedChange`, `aria-pressed`) via a native button/link overlay; inner controls keep working
+- **States** — hover, focus-visible, active, selected, disabled, loading (skeleton or overlay), empty, error with retry
+- forwardRef, polymorphic `as`, per-section className overrides, RTL-safe logical properties, reduced-motion support
+
+#### Spinner, Skeleton, EmptyState
+- New shared primitives for loading and empty states — used by Card and Modal, exported for your own use
+
+### ✨ Menu Enhancements
+- **`MenuItem.childItems`** — Pass nested items and the menu item automatically opens a `NestedMenuOverlay`; unlimited nesting via `NestedMenuItem.children`. New `nestedMenuTrigger` prop (`'hover'` | `'click'`).
+- **`TopHeaderMenuItem.children`** — Top header navigation items get the same nested dropdown support.
+
+### 🐛 Bug Fixes
+- **Select dropdown portaled to `document.body`** — Opening the dropdown no longer grows the parent container or adds a scrollbar (clicking that scrollbar used to close it). Repositions on resize/scroll, renders above Modal/Drawer, and long option labels/chips truncate with a hover tooltip.
+- **Chip containment** — Chips default to `max-width: 100%` with ellipsis so they never overflow their container.
+
+### ✨ Modal Enhancements
+- Loading/empty states now use the shared `Spinner` and `EmptyState` primitives; supports header-less and footer-less layouts.
+
+### 📦 Installation
+
+```bash
+npm install @ajaysoni7832/lean-ids-components@1.9.0 @ajaysoni7832/lean-ids-tokens@1.9.0
+```
+
+---
+
 # Release Notes - Lean DS v1.8.0
 
 **Release Date:** November 6, 2026  

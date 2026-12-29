@@ -552,3 +552,47 @@ export const CustomizationExample: Story = {
     </div>
   ),
 };
+
+// Label Truncation
+export const LabelTruncation: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <Typography variant="headingM" weight="semibold">Label Truncation</Typography>
+      <Typography variant="body">
+        Chips never overflow their container: maxWidth defaults to 100% and long labels truncate
+        with an ellipsis. Pass title to show the full text on hover.
+      </Typography>
+
+      <div style={{ width: '280px', border: '1px dashed #ccc', padding: '12px' }}>
+        <Typography variant="caption">Container: 280px wide</Typography>
+        <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+          <Chip
+            label="Honeycrisp Apple from the Organic Orchards of Washington State Valley"
+            title="Honeycrisp Apple from the Organic Orchards of Washington State Valley"
+          />
+          <Chip
+            label="Democratic Republic of the Congo (Kinshasa)"
+            title="Democratic Republic of the Congo (Kinshasa)"
+            variant="outlined"
+          />
+        </div>
+      </div>
+
+      <div>
+        <Typography variant="headingS" weight="semibold">Custom maxWidth</Typography>
+        <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+          <Chip
+            label="Truncated at 150px max width"
+            title="Truncated at 150px max width"
+            maxWidth="150px"
+          />
+          <Chip
+            label="Fits inside 250px"
+            title="Fits inside 250px"
+            maxWidth="250px"
+          />
+        </div>
+      </div>
+    </div>
+  ),
+};
