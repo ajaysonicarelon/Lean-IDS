@@ -25,9 +25,11 @@
  * ```
  */
 
-import { forwardRef, useEffect, useId } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { MenuItemProps } from './MenuItem.types';
 import { Typography } from '../Typography';
+import { NestedMenuOverlay } from '../NestedMenuOverlay';
+import { getNestedOverlayPosition } from '../NestedMenuOverlay/NestedMenuOverlay';
 import {
   MenuItemContainer,
   StyledMenuItem,
@@ -50,6 +52,8 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
     showIndicator = false,
     showLabel = true,
     hasChildren = false,
+    childItems,
+    nestedMenuTrigger = 'hover',
     state = 'inactive',
     type = 'single',
     label = 'Menu Item',
@@ -87,6 +91,65 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
   
   // Use appropriate icon based on border type
   const icon = border === 'left' ? iconM : iconS;
+
+  // Child menu (NestedMenuOverlay) state
+  const hasChildItems = !!childItems && childItems.length > 0;
+  const effectiveHasChildren = hasChildren || hasChildItems;
+  const [overlayPosition, setOverlayPosition] = useState<{ top: number; left: number } | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  const openOverlay = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const itemCount = childItems?.length ?? 0;
+    if (border === 'left' || aligned === 'vertical') {
+      // Vertical menus open to the right; flips left near viewport edge
+      const rectLike = { top: rect.top, left: rect.left + 4, right: rect.right + 4, bottom: rect.bottom };
+      setOverlayPosition(getNestedOverlayPosition(rectLike, itemCount));
+    } else {
+      // Horizontal menus open below the item; shift left/up near edges
+      const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024;
+      const viewportH = typeof window !== 'undefined' ? window.innerHeight : 768;
+      const overlayWidth = 245;
+      const estimatedHeight = itemCount * 44 + 16;
+      let left = rect.left;
+      if (left + overlayWidth > viewportW - 4) {
+        left = Math.max(4, rect.right - overlayWidth);
+      }
+      let top = rect.bottom + 4;
+      if (top + estimatedHeight > viewportH - 4) {
+        top = Math.max(4, rect.top - estimatedHeight - 4); // open upward
+      }
+      setOverlayPosition({ top, left });
+    }
+  };
+
+  const closeOverlay = () => setOverlayPosition(null);
+
+  const handleContainerMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (hasChildItems && nestedMenuTrigger === 'hover' && !disabled && !isLoading) {
+      openOverlay(e);
+    }
+    onMouseEnter?.(e);
+  };
+
+  const handleContainerMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    // The overlay is rendered inside this container, so leaving the whole
+    // container (trigger + overlay + nested overlays) starts the close delay.
+    if (hasChildItems && nestedMenuTrigger === 'hover') {
+      closeTimerRef.current = setTimeout(closeOverlay, 200);
+    }
+    onMouseLeave?.(e);
+  };
   
   // Handle state changes for callbacks
   useEffect(() => {
@@ -104,6 +167,10 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
     
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      if (hasChildItems && nestedMenuTrigger === 'click') {
+        openOverlay(e as any);
+        return;
+      }
       onClick?.(e as any);
     }
     
@@ -113,6 +180,15 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
   // Click handler
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || isLoading) return;
+    // In click trigger mode, clicking a parent item toggles its child menu
+    if (hasChildItems && nestedMenuTrigger === 'click') {
+      if (overlayPosition) {
+        closeOverlay();
+      } else {
+        openOverlay(e);
+      }
+      return;
+    }
     onClick?.(e);
   };
   
@@ -294,8 +370,8 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
       ref={ref}
       className={className}
       style={{ ...style, maxWidth }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={handleContainerMouseEnter}
+      onMouseLeave={handleContainerMouseLeave}
       {...restProps}
     >
       <StyledMenuItem
@@ -315,14 +391,17 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
         aria-selected={state === 'active'}
         aria-disabled={disabled}
         aria-label={!showLabel ? label : undefined}
-        aria-haspopup={hasChildren || nestedMenu ? 'menu' : undefined}
+        aria-haspopup={effectiveHasChildren || nestedMenu ? 'menu' : undefined}
         id={menuItemId}
       >
         {renderIcon()}
         {renderLabel()}
         
-        {hasChildren && (
-          <ChildrenArrow $mode={mode}>
+        {(effectiveHasChildren || nestedMenu) && aligned !== 'vertical' && (
+          <ChildrenArrow
+            $mode={mode}
+            $direction={border === 'left' || aligned === 'vertical' ? 'right' : 'down'}
+          >
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M9.29 6.71a.996.996 0 0 0 0 1.41L13.17 12l-3.88 3.88a.996.996 0 1 0 1.41 1.41l4.59-4.59a.996.996 0 0 0 0-1.41L10.7 6.7c-.38-.38-1.02-.38-1.41.01z"
@@ -330,13 +409,6 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
               />
             </svg>
           </ChildrenArrow>
-        )}
-        
-        {nestedMenu && type === 'single' && aligned === 'horizontal' && (
-          <IconWrapper $mode={mode} className={iconClassName}>
-            {/* Arrow icon for nested menu */}
-            {border === 'bottom' ? '▼' : '▶'}
-          </IconWrapper>
         )}
       </StyledMenuItem>
       
@@ -346,6 +418,19 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>((
           $border={border} 
           $aligned={aligned}
           className={indicatorClassName}
+        />
+      )}
+
+      {overlayPosition && hasChildItems && (
+        <NestedMenuOverlay
+          items={childItems}
+          position={overlayPosition}
+          mode={mode}
+          triggerMode={nestedMenuTrigger}
+          onClose={closeOverlay}
+          onItemClick={(item) => {
+            if (!item.children || item.children.length === 0) closeOverlay();
+          }}
         />
       )}
     </MenuItemContainer>

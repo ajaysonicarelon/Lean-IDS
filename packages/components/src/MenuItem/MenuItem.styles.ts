@@ -252,6 +252,7 @@ export const LoadingSpinner = styled.div`
 
 interface ChildrenArrowProps {
   $mode: MenuItemMode;
+  $direction?: 'right' | 'down';
 }
 
 export const ChildrenArrow = styled.div<ChildrenArrowProps>`
@@ -268,6 +269,8 @@ export const ChildrenArrow = styled.div<ChildrenArrowProps>`
   svg {
     width: 100%;
     height: 100%;
+    /* Base chevron points right; rotate 90deg for top-nav (down) direction */
+    transform: ${({ $direction }) => ($direction === 'down' ? 'rotate(90deg)' : 'none')};
   }
 `;
 

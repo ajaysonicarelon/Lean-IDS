@@ -217,13 +217,15 @@ Select
 ├── InputField (trigger)
 │   ├── Leading Icon (Search)
 │   └── Trailing Icon (ExpandMore/ExpandLess)
-└── Dropdown Container
+└── Dropdown Container (rendered in a portal on `document.body`)
     ├── Search Input (if searchable)
     └── Options List
         └── Option Items
             ├── Checkbox/RadioButton
             └── Label
 ```
+
+> **Note:** The dropdown is rendered via React portal at the document root with `position: fixed`, so it is never clipped by parent `overflow` containers and never grows/scrolls the parent layout. It repositions automatically on window resize, ancestor scroll, and trigger size changes. It uses the `zIndex.popover` token, so it displays correctly above `Modal` and `Drawer`.
 
 ---
 
@@ -307,6 +309,24 @@ import { Select } from '@ajaysoni7832/lean-ids-components';
 - Filled (has value)
 - Disabled (non-interactive)
 - Error (validation failed)
+
+### **Dropdown Behavior:**
+- Rendered in a portal on `document.body` — never clipped by parent `overflow`
+- Displays above `Modal` and `Drawer` (`zIndex.popover` token)
+- Flips above the trigger when space below is limited
+- Repositions on window resize, ancestor scroll, and trigger resize
+- Long option labels truncate with an ellipsis; full text shown on hover (`title`)
+
+### **Chips (multiple selection):**
+- Chip labels truncate with an ellipsis and never overflow their container
+- Full chip text is shown on hover via the `title` attribute
+
+### **"+N More" chip (inline chips with `maxInlineChips`):**
+- Shows a tooltip on hover or keyboard focus listing every hidden selection by name
+- Tooltip is scrollable for long lists and stays open when you move the pointer into it
+- Full text selectable inside the tooltip (copy-paste friendly)
+- `aria-label` on the chip reads all hidden item names for screen readers
+- Press `Escape` to dismiss; click the chip to trigger `onMoreChipsClick` as before
 
 ---
 

@@ -344,7 +344,10 @@ Does Lean DS have this component?
 - `Avatar` - User avatar (3 sizes, 7 colors)
 - `Badge` - Status indicators (success, error, warning, info)
 - `Chip` - Removable tags (filled, outlined)
-- `Card` - Container card
+- `Card` - General-purpose container: optional header (title, description, leading, actions slot), body, footer and media; variants, clickable / selectable, loading / empty / error states. Also `Card.Header`, `Card.Body`, `Card.Footer`, `Card.Media`, `Card.Title`, `Card.Description`, `Card.Actions` (see Card Rules below)
+- `EmptyState` - "Nothing to show" block (icon, title, description, action)
+- `Skeleton` - Loading placeholder (text lines, rectangular, circular)
+- `Spinner` - Loading indicator with accessible label
 - `Divider` - Horizontal/vertical divider
 - `Link` - Styled link
 - `Tooltip` - Tooltip component
@@ -655,28 +658,62 @@ const Button = styled.button`
 
 ---
 
+## 🗂️ CARD RULES
+
+**ALWAYS use `Card` for boxed content** (panels, widgets, tiles, summaries). NEVER build a custom bordered `div`.
+
+```tsx
+import { Card, Button, Select, Badge } from '@ajaysoni7832/lean-ids-components';
+
+// ✅ Props API — header / body / footer are all optional
+<Card
+  title="Claims overview"                 // header title (titleAs="h2" to fit the page outline)
+  description="Last 30 days"              // one-liner or paragraph
+  actions={<Select size="small" … />}     // right-side slot: Button, Select, icons, Badge, text…
+  footer={<Button size="small">Open</Button>}  // any components
+  footerAlign="space-between"             // start | center | end | space-between
+>
+  Body content
+</Card>
+
+// ✅ Body-only card
+<Card>Body content</Card>
+
+// ✅ Compound API — full structural control
+<Card>
+  <Card.Header title="Utilization" actions={<Badge label="New" type="info" />} />
+  <Card.Body>…</Card.Body>
+  <Card.Footer align="end">…</Card.Footer>
+</Card>
+```
+
+**Rules:**
+- ✅ Use `title` / `description` props (or `Card.Title` / `Card.Description`) — never put raw `<h2>` / `<p>` in a Card
+- ✅ Whole-card click → `onClick` or `href`; selection → `selectable` + `selected` / `onSelectedChange`
+- ✅ Clickable/selectable cards without a `title` MUST pass `actionLabel`
+- ✅ Use `isLoading`, `isEmpty`, `isInvalid` + `errorMessage` / `onRetry` for states — never hand-roll them
+- ✅ Use `variant` (outlined · elevated · filled · ghost), `size`, `padding` (`'none'` for full-bleed tables/charts), `dividers`
+- ❌ Do NOT wrap a Card in a `<button>` / `<a>` or put `onClick` on a wrapper div — use the Card props
+- ❌ Do NOT override Card padding via `styled(Card)` — use the `padding` prop
+
+---
+
 ## ✅ CORRECT EXAMPLES
 
 ### **Example 1: Login Form**
 ```tsx
-import { Button, Input, Card } from '@ajaysoni7832/lean-ids-components';
+import { Button, InputField, Card } from '@ajaysoni7832/lean-ids-components';
 
 function LoginForm() {
   return (
-    <Card>
-      <Input
-        label="Email"
-        type="email"
-        placeholder="Enter your email"
-      />
-      <Input
-        label="Password"
-        type="password"
-        placeholder="Enter your password"
-      />
-      <Button variant="primary">
-        Login
-      </Button>
+    <Card
+      title="Sign in"
+      titleAs="h1"
+      maxWidth="28rem"
+      footer={<Button variant="primary">Login</Button>}
+    >
+      <InputField label="Email" type="email" placeholder="Enter your email" />
+      <InputField label="Password" type="password" placeholder="Enter your password" />
     </Card>
   );
 }
@@ -694,10 +731,12 @@ function Dashboard() {
       topHeader={{ appName: "My App", userInitials: "JD" }}
       sideNav={{ groups: [...], user: {...} }}
     >
-      <Card>
-        <h2>Welcome to Dashboard</h2>
-        <Button variant="primary">Get Started</Button>
-      </Card>
+      <Card
+        title="Welcome to Dashboard"
+        titleAs="h2"
+        footer={<Button variant="primary">Get Started</Button>}
+        footerAlign="start"
+      />
     </PageLayout>
   );
 }
@@ -755,14 +794,13 @@ When creating new features or components, you MUST:
 **Need a form?**
 ```tsx
 // ✅ CORRECT - Use Lean DS components
-import { Input, Button, Card } from '@ajaysoni7832/lean-ids-components';
+import { InputField, Button, Card } from '@ajaysoni7832/lean-ids-components';
 
 function LoginForm() {
   return (
-    <Card>
-      <Input label="Email" type="email" />
-      <Input label="Password" type="password" />
-      <Button variant="primary">Login</Button>
+    <Card title="Sign in" footer={<Button variant="primary">Login</Button>}>
+      <InputField label="Email" type="email" />
+      <InputField label="Password" type="password" />
     </Card>
   );
 }
@@ -792,22 +830,16 @@ const CustomChip = styled.div`
 ```tsx
 // ✅ CORRECT - Compose from Lean DS components
 import { Card, Button, Avatar, Badge } from '@ajaysoni7832/lean-ids-components';
-import { theme } from '@ajaysoni7832/lean-ids-tokens';
-
-const UserCard = styled(Card)`
-  padding: ${({ theme }) => theme.spacing[4]};
-  gap: ${({ theme }) => theme.spacing[2]};
-  display: flex;
-  align-items: center;
-`;
 
 function UserProfile() {
   return (
-    <UserCard>
-      <Avatar initials="JD" size="large" />
-      <Badge label="Active" type="success" />
-      <Button variant="secondary">View Profile</Button>
-    </UserCard>
+    <Card
+      title="Jane Doe"
+      description="Primary care physician"
+      leading={<Avatar initials="JD" size="large" />}
+      actions={<Badge label="Active" type="success" />}
+      footer={<Button variant="secondary">View Profile</Button>}
+    />
   );
 }
 ```

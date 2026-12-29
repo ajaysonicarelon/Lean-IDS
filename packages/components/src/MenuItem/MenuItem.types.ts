@@ -5,6 +5,8 @@
  * Supports both horizontal (top header) and vertical (side navigation) layouts.
  */
 
+import type { NestedMenuItem } from '../NestedMenuOverlay/NestedMenuOverlay.types';
+
 export type MenuItemBorder = 'bottom' | 'left';
 export type MenuItemMode = 'dark' | 'light';
 export type MenuItemState = 'active' | 'inactive';
@@ -116,6 +118,21 @@ export interface MenuItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>
    * @default false
    */
   hasChildren?: boolean;
+
+  /**
+   * Child menu items - when provided, the menu item automatically opens
+   * a NestedMenuOverlay with these items (supports unlimited nesting via
+   * NestedMenuItem.children). Also implies hasChildren.
+   */
+  childItems?: NestedMenuItem[];
+
+  /**
+   * How the child menu opens when childItems is provided
+   * - 'hover': open on mouse hover (default)
+   * - 'click': open on click (better for touch devices)
+   * @default 'hover'
+   */
+  nestedMenuTrigger?: 'hover' | 'click';
   
   // ============================================================================
   // STATES (8 States Required)

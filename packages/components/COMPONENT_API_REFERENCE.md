@@ -768,9 +768,81 @@ interface AlertBannerProps {
 
 ---
 
+### **20. Card**
+
+#### **Actual Implementation:**
+```tsx
+interface CardProps {
+  // Header (all optional — header renders only when one of these is set)
+  title?: ReactNode;
+  description?: ReactNode;               // one-liner or paragraph
+  leading?: ReactNode;                   // icon / avatar before the title
+  actions?: ReactNode;                   // any component: Button, Select, icons, Badge, text
+  titleInfo?: string;                    // info icon + tooltip next to the title
+  titleAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'div'; // default 'h3'
+  titleLines?: number;  descriptionLines?: number;
+  headerAlign?: 'start' | 'center' | 'end';
+  actionsPlacement?: 'start' | 'end' | 'bottom';
+  headerVerticalAlign?: 'start' | 'center' | 'end';
+  // Body / footer / media
+  children?: ReactNode;                  // body content or Card.* sub-components
+  footer?: ReactNode;
+  footerAlign?: 'start' | 'center' | 'end' | 'space-between'; // default 'end'
+  media?: ReactNode;  mediaPosition?: 'start' | 'end';  mediaWidth?: string;  mediaAspectRatio?: string;
+  customHeader?: ReactNode | ((ctx) => ReactNode);
+  customFooter?: ReactNode | ((ctx) => ReactNode);
+  // Appearance & layout
+  as?: ElementType;
+  variant?: 'outlined' | 'elevated' | 'filled' | 'ghost';
+  size?: 'small' | 'medium' | 'large';
+  padding?: 'none' | 'small' | 'medium' | 'large';
+  orientation?: 'vertical' | 'horizontal';
+  dividers?: boolean;  headerDivider?: boolean;  footerDivider?: boolean;
+  nested?: boolean;                      // auto-detected
+  width?: string;  maxWidth?: string;  minWidth?: string;  height?: string;
+  fullHeight?: boolean;  bodyMaxHeight?: string;
+  // Interactive
+  onClick?: (e) => void;  href?: string;  target?: string;  rel?: string;
+  linkComponent?: ElementType;  actionLabel?: string;
+  selectable?: boolean;  selected?: boolean;  defaultSelected?: boolean;
+  onSelectedChange?: (selected: boolean, e) => void;  showSelectionIndicator?: boolean;
+  // States
+  disabled?: boolean;
+  isLoading?: boolean;  loadingVariant?: 'skeleton' | 'overlay';  skeletonLines?: number;
+  isEmpty?: boolean;  emptyTitle?: ReactNode;  emptyMessage?: ReactNode;  emptyIcon?: ReactNode;  emptyAction?: ReactNode;
+  isInvalid?: boolean;  errorMessage?: ReactNode;  onRetry?: () => void;
+  // Overrides
+  className?: string;  style?: CSSProperties;
+  headerClassName?: string;  bodyClassName?: string;  footerClassName?: string;  mediaClassName?: string;
+}
+
+// Compound sub-components
+Card.Header  Card.Title  Card.Description  Card.Actions  Card.Body  Card.Footer  Card.Media
+```
+
+#### **Correct Usage:**
+```tsx
+<Card
+  title="Claims overview"
+  description="Last 30 days"
+  actions={<Button variant="secondary" size="small">View all</Button>}
+  footer={<Button size="small">Open</Button>}
+>
+  <Typography variant="body">Body content</Typography>
+</Card>
+
+<Card>
+  <Card.Header title="Utilization" actions={<Badge label="New" type="info" />} />
+  <Card.Body>…</Card.Body>
+  <Card.Footer align="space-between">…</Card.Footer>
+</Card>
+```
+
+---
+
 ## 📊 AUDIT COMPLETE SUMMARY
 
-### **Total Components Audited: 19**
+### **Total Components Audited: 20**
 
 ✅ **Priority 1 (Core UI):** 9 components
 - Button, InputField, Chip, Select, Checkbox, RadioButton, Toggle, Avatar, Badge, Textarea
@@ -779,7 +851,7 @@ interface AlertBannerProps {
 - PageLayout, TopHeader, SideNavigation, PageHeader, Breadcrumbs, Footer
 
 ✅ **Priority 3 (Data Display):** 7 components
-- Table, Modal, Drawer, Toast, Tooltip, Pagination, AlertBanner
+- Table, Modal, Drawer, Toast, Tooltip, Pagination, AlertBanner, Card
 
 ✅ **Already Fixed:** MetricCard, TableToolbar
 
@@ -815,7 +887,7 @@ For each component:
 ## 📋 NEXT STEPS
 
 1. ✅ Complete bug fixes for Button, MetricCard, Table
-2. ⏳ Audit remaining components (Input, Card, Chip, etc.)
+2. ⏳ Audit remaining components (Input, Chip, etc.) — Card ✅ implemented (see #20)
 3. ⏳ Update AI_GUIDELINES.md with correct examples
 4. ⏳ Create COMPONENT_API_REFERENCE.md
 5. ⏳ Update .cursorrules and .windsurfrules

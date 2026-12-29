@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React, { useState } from 'react';
 import { Button } from '../Button';
 import { InputField } from '../InputField';
+import { Select } from '../Select';
 import { Typography } from '../Typography';
 import { Modal } from './Modal';
 
@@ -381,6 +382,7 @@ export const CustomFooter: Story = {
 export const ScrollableContent: Story = {
   render: () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [agreements, setAgreements] = useState<string[]>([]);
 
     return (
       <div>
@@ -395,6 +397,26 @@ export const ScrollableContent: Story = {
         >
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <Typography variant="headingM" weight="semibold">Terms of Service</Typography>
+            <div style={{ width: '320px' }}>
+              <Select
+                label="Agreements to Accept"
+                placeholder="Select agreements..."
+                options={[
+                  { value: 'privacy', label: 'Privacy Policy and Personal Data Processing Agreement for All Registered Users' },
+                  { value: 'marketing', label: 'Consent to Receive Marketing Communications via Email, SMS, and Push Notifications' },
+                  { value: 'sharing', label: 'Authorization to Share Anonymized Usage Data with Trusted Third-Party Partners' },
+                  { value: 'cookies', label: 'Cookies' },
+                  { value: 'arbitration', label: 'Binding Arbitration Agreement and Waiver of Class Action Rights' },
+                ]}
+                value={agreements}
+                onChange={(val) => setAgreements(val as string[])}
+                multiple
+                showChips
+                chipsPosition="inline"
+                maxInlineChips={2}
+                helperText="Long labels truncate with ellipsis; hover for full text"
+              />
+            </div>
             {[...Array(20)].map((_, i) => (
               <Typography key={i} variant="body">
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor 

@@ -79,6 +79,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 showIcon={true}
                 showLabel={true}
                 showIndicator={item.showIndicator}
+                childItems={item.children}
+                nestedMenuTrigger={item.nestedMenuTrigger}
                 onClick={item.onClick}
               />
             ))}

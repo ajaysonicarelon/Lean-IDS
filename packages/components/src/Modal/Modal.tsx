@@ -25,6 +25,8 @@ import styled, { css } from 'styled-components';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import { Typography } from '../Typography';
+import { Spinner } from '../Spinner';
+import { EmptyState } from '../EmptyState';
 import { ModalProps } from './Modal.types';
 
 // ============================================================================
@@ -233,32 +235,6 @@ const LoadingOverlay = styled.div`
   justify-content: center;
   z-index: 10;
   border-radius: ${({ theme }) => theme.borderRadius.lg};
-`;
-
-const LoadingSpinner = styled.div`
-  width: ${({ theme }) => theme.spacing[12]};
-  height: ${({ theme }) => theme.spacing[12]};
-  border: ${({ theme }) => `${theme.borderWidth[4]} solid ${theme.colors.semantic.border.default}`};
-  border-top-color: ${({ theme }) => theme.colors.palette.primary[600]};
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-`;
-
-const EmptyState = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: ${({ theme }) => `${theme.spacing[8]} ${theme.spacing[4]}`};
-  text-align: center;
-  color: ${({ theme }) => theme.colors.semantic.text.secondary};
-  gap: ${({ theme }) => theme.spacing[2]};
 `;
 
 const ErrorMessage = styled.div`
@@ -584,11 +560,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     // Render body content
     const renderBody = () => {
       if (isEmpty) {
-        return (
-          <EmptyState>
-            <p>{emptyMessage}</p>
-          </EmptyState>
-        );
+        return <EmptyState description={emptyMessage} />;
       }
 
       return children;
@@ -646,7 +618,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
           {/* Loading Overlay */}
           {isLoading && (
             <LoadingOverlay>
-              <LoadingSpinner />
+              <Spinner size="large" />
             </LoadingOverlay>
           )}
         </ModalContainer>

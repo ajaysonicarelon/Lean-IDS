@@ -304,6 +304,125 @@ const menuItems = [
   },
 };
 
+const nestedMenuItems = [
+  {
+    id: 'home',
+    label: 'Home',
+    icon: <Icon name="Home" size="small" />,
+    active: true,
+  },
+  {
+    id: 'products',
+    label: 'Products',
+    icon: <Icon name="Menu" size="small" />,
+    children: [
+      {
+        id: 'products-web',
+        label: 'Web Development',
+        onClick: () => {},
+      },
+      {
+        id: 'products-mobile',
+        label: 'Mobile Apps',
+        children: [
+          { id: 'products-mobile-ios', label: 'iOS Apps', onClick: () => {} },
+          { id: 'products-mobile-android', label: 'Android Apps', onClick: () => {} },
+          { id: 'products-mobile-rn', label: 'React Native', onClick: () => {} },
+        ],
+      },
+      {
+        id: 'products-design',
+        label: 'Design Systems',
+        onClick: () => {},
+      },
+    ],
+  },
+  {
+    id: 'resources',
+    label: 'Resources',
+    icon: <Icon name="Info" size="small" />,
+    children: [
+      { id: 'resources-docs', label: 'Documentation', onClick: () => {} },
+      {
+        id: 'resources-guides',
+        label: 'Guides',
+        children: [
+          { id: 'resources-guides-getting-started', label: 'Getting Started', onClick: () => {} },
+          { id: 'resources-guides-advanced', label: 'Advanced Topics', onClick: () => {} },
+        ],
+      },
+      { id: 'resources-support', label: 'Support', onClick: () => {} },
+    ],
+  },
+  {
+    id: 'about',
+    label: 'About',
+    icon: <Icon name="Info" size="small" />,
+    showIndicator: true,
+  },
+];
+
+export const WithNestedMenuItems: Story = {
+  args: {
+    mode: 'dark',
+    appName: 'Product Name',
+    showLogo: true,
+    showAppName: true,
+    showDivider: true,
+    showMenuItems: true,
+    showAvatar: true,
+    menuItems: nestedMenuItems,
+    userInitials: 'AS',
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story: 'Menu items with child menus. Hover "Products" or "Resources" to open their nested overlay, then hover items with arrows for deeper levels. Use `children` on any menu item (supports unlimited nesting) and `nestedMenuTrigger: "click"` for touch devices.',
+      },
+      story: {
+        inline: false,
+        iframeHeight: 200,
+      },
+      source: {
+        code: `import { TopHeader, Icon } from '@ajaysoni7832/lean-ids-components';
+
+const menuItems = [
+  {
+    id: 'home',
+    label: 'Home',
+    icon: <Icon name="Home" size="small" />,
+    active: true,
+  },
+  {
+    id: 'products',
+    label: 'Products',
+    icon: <Icon name="Menu" size="small" />,
+    children: [
+      { id: 'products-web', label: 'Web Development' },
+      {
+        id: 'products-mobile',
+        label: 'Mobile Apps',
+        children: [
+          { id: 'products-mobile-ios', label: 'iOS Apps' },
+          { id: 'products-mobile-android', label: 'Android Apps' },
+        ],
+      },
+    ],
+  },
+];
+
+<TopHeader
+  mode="dark"
+  appName="Product Name"
+  menuItems={menuItems}
+  userInitials="AS"
+/>`,
+      },
+    },
+  },
+};
+
 export const WithoutLogo: Story = {
   args: {
     mode: 'dark',

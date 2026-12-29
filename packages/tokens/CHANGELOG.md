@@ -2,6 +2,15 @@
 
 All notable changes to the Lean DS Tokens package will be documented in this file.
 
+## [1.9.0] - 2026-12-29
+
+### 📦 Version Alignment
+
+- **Version bump to 1.9.0** to align with `@ajaysoni7832/lean-ids-components@1.9.0`
+- No functional changes to tokens in this release
+
+**Recommended pairing:** `lean-ids-components@1.9.0` + `lean-ids-tokens@1.9.0`
+
 ## [1.8.0] - 2026-11-06
 
 ### 📦 Version Alignment

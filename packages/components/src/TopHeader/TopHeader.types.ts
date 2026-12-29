@@ -1,3 +1,5 @@
+import type { NestedMenuItem } from '../NestedMenuOverlay/NestedMenuOverlay.types';
+
 export type TopHeaderMode = 'dark' | 'light';
 
 export interface TopHeaderMenuItem {
@@ -13,6 +15,10 @@ export interface TopHeaderMenuItem {
   showIndicator?: boolean;
   /** Click handler */
   onClick?: () => void;
+  /** Child menu items - opens a nested menu overlay (supports unlimited nesting) */
+  children?: NestedMenuItem[];
+  /** How the child menu opens - 'hover' (default) or 'click' */
+  nestedMenuTrigger?: 'hover' | 'click';
 }
 
 export interface TopHeaderProps {

@@ -5,6 +5,60 @@ All notable changes to the Lean DS Design System will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-29
+
+### 🎉 New Components
+
+**Card**
+- General-purpose content container. Header, body and footer are all optional (body-only cards supported)
+- Header: `title`, `description` (one-liner or paragraph, `descriptionLines` clamp), `leading` slot, `titleInfo` tooltip, free `actions` slot (Button, Select, icons, Badge, text…); `headerAlign`, `actionsPlacement` (start / end / bottom), `headerVerticalAlign`, `titleAs` heading level
+- Footer accepts any content with `footerAlign` (start / center / end / space-between)
+- Hybrid API: props (`title`, `actions`, `footer`, `media`…) **and** compound sub-components (`Card.Header`, `Card.Title`, `Card.Description`, `Card.Actions`, `Card.Body`, `Card.Footer`, `Card.Media`), plus `customHeader` / `customFooter` render props
+- `variant` (outlined / elevated / filled / ghost), `size`, `padding` (incl. `none` for full-bleed), `dividers`, media slot with vertical / horizontal `orientation`, automatic nested styling, `fullHeight` for equal-height grids, `bodyMaxHeight` scroll body
+- Interactive: clickable (`onClick` / `href` / `linkComponent`) and selectable (`selected` / `defaultSelected` / `onSelectedChange`, `aria-pressed`) via a native button/link overlay — inner controls keep working
+- States: hover, focus-visible, active, selected, disabled, loading (skeleton or overlay), empty, error with retry
+- forwardRef, polymorphic `as`, per-section className overrides, RTL-safe logical properties, reduced-motion support
+
+**Spinner**, **Skeleton**, **EmptyState**
+- Shared primitives extracted for loading and empty states (used by Card and Modal)
+
+### ✨ Enhancements
+
+**MenuItem**
+- Added `childItems` prop — automatically opens a `NestedMenuOverlay` with unlimited nesting via `NestedMenuItem.children`
+- Added `nestedMenuTrigger` prop (`'hover' | 'click'`, default `'hover'`) — click mode is better for touch devices
+- Children arrow now points right for vertical menus, down for horizontal
+
+**TopHeader**
+- `TopHeaderMenuItem` now supports `children` (nested menu items) and `nestedMenuTrigger` — same nested dropdown behavior as MenuItem
+
+**NestedMenuOverlay**
+- Exported `getNestedOverlayPosition` helper; positioning improvements for edge cases
+
+**Modal**
+- Loading and empty states now use the shared `Spinner` and `EmptyState` primitives (empty message rendered with Typography)
+- Supports header-less and footer-less layouts
+
+### 🐛 Bug Fixes
+
+**Select — dropdown inside a portal**
+- Dropdown now renders on `document.body` with fixed positioning: opening it no longer grows the parent container or adds a scrollbar (clicking that scrollbar used to close the dropdown)
+- Repositions on window resize, parent scroll, and trigger resize (e.g. inline chips wrapping)
+- Clicks inside the portaled dropdown are treated as inside clicks; fixed outside-click detection when a consumer passes a ref
+- Uses the `zIndex.popover` token so the dropdown renders above Modal and Drawer
+- Long option labels truncate with an ellipsis and show the full text via `title` on hover
+
+**Chip**
+- Defaults to `max-width: 100%` with ellipsis truncation so chips never overflow their container; Select passes the label as `title` for hover text
+
+### 📚 Documentation
+- Updated README.md, RELEASE_NOTES.md, CHANGELOG.md for v1.9.0
+- Updated Storybook updates.mdx; new Card stories and Select long-label examples
+- Expanded AI guidelines and API reference docs
+
+### 🔧 Technical
+- Version alignment with `@ajaysoni7832/lean-ids-tokens@1.9.0`
+
 ## [1.8.0] - 2026-11-06
 
 ### 🎉 New Components
